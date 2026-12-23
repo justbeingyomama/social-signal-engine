@@ -1,5 +1,6 @@
 """Rank signals, group them into themes and write a short daily digest."""
 import math
+import re
 
 from .classify import INTENTS
 
@@ -34,18 +35,27 @@ def theme_scores(db, min_relevance=35, seo_topics=(), seo_boost=0.25):
     return sorted(themes.items(), key=lambda kv: (-kv[1]["score"], kv[0]))
 
 
+def one_line(text):
+    """Posts are written by strangers. Keep them from adding links or headings to the digest."""
+    return re.sub(r"([\\`*_\[\]<>#])", r"\\\1", " ".join(str(text or "").split()))
+
+
+def web_link(url):
+    return url if re.fullmatch(r"https?://[^\s<>]+", url or "") else "(no web link)"
+
+
 def write_digest(rows, themes):
     lines = ["# Signal digest", "", "## Conversations to act on", ""]
     if not rows:
         lines += ["No new conversations passed the relevance bar.", ""]
     for i, r in enumerate(rows, 1):
-        lines += [f"{i}. **{r['title']}**",
-                  f"   {r['source']}, {r['comments']} comments, {INTENTS[r['intent']]}, "
+        lines += [f"{i}. **{one_line(r['title'])}**",
+                  f"   {one_line(r['source'])}, {r['comments']} comments, {INTENTS[r['intent']]}, "
                   f"relevance {r['relevance']}",
-                  f"   {r['reason']}", f"   {r['url']}", ""]
+                  f"   {one_line(r['reason'])}", f"   {web_link(r['url'])}", ""]
     lines += ["## Topics to write about", ""]
     for topic, theme in themes[:5]:
-        lines.append(f"- {topic}: score {theme['score']:.1f} from {theme['posts']} posts")
+        lines.append(f"- {one_line(topic)}: score {theme['score']:.1f} from {theme['posts']} posts")
     return "\n".join(lines) + "\n"
 
 

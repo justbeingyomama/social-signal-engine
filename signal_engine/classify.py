@@ -3,6 +3,8 @@ import json
 import os
 import re
 
+from .store import match_keywords
+
 INTENTS = {
     "A": "shopping now", "B": "has a problem", "C": "discussion",
     "D": "market intel", "E": "competitor", "F": "content idea", "N": "not relevant",
@@ -40,10 +42,10 @@ Return only a JSON array with one object per post, in order:
 
 def classify_offline(row, config):
     """Simple rules for demos and tests. Good enough to rank, weaker than a model."""
-    text = f"{row['title']} {row['body']}".lower()
-    pains = [p for p in config["pain_points"] if p.lower() in text]
-    rivals = [c for c in config["competitors"] if c.lower() in text]
-    topics = [t for t in config["topics"] if t.lower() in text]
+    text = f"{row['title']} {row['body']}"
+    pains = match_keywords(text, config["pain_points"])
+    rivals = match_keywords(text, config["competitors"])
+    topics = match_keywords(text, config["topics"])
     if SHOPPING.search(text) and (topics or rivals):
         intent, score = "A", 80
     elif rivals:

@@ -45,7 +45,7 @@ Bring posts as CSV or JSON with these columns: `id, source, title, body, url, au
 
 - **Intent beats volume.** Ready buyers get a 30-point bonus. A high comment count alone gets none.
 - **Comments count double** in topic scores, because discussion says more than votes.
-- **Usernames are never stored.** The database keeps a one-way hash.
+- **Usernames are never stored.** The tool ignores the author column.
 - **Bad model replies stop the run.** A missing or invalid score is never filled in with a guess.
 
 ## Limits

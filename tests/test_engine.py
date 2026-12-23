@@ -23,7 +23,7 @@ class EngineTest(unittest.TestCase):
 
     def test_buyer_ranks_above_louder_complaint(self):
         ids = [r["id"] for r in digest.top_signals(self.db)]
-        self.assertLess(ids.index("p1"), ids.index("p2"))
+        self.assertLess(*[next(i for i, x in enumerate(ids) if x.endswith(p)) for p in (":p1", ":p2")])
 
     def test_reported_posts_do_not_repeat(self):
         digest.mark_reported(self.db, digest.top_signals(self.db))
@@ -40,6 +40,25 @@ class EngineTest(unittest.TestCase):
     def test_unknown_intent_is_refused(self):
         with self.assertRaises(ValueError):
             classify.parse_reply('[{"index":0,"relevance":90,"intent":"Z"}]', 1)
+
+
+    def test_keywords_match_whole_words(self):
+        self.assertEqual(store.match_keywords("We paid for email. Spreadsheets!", ["ai", "spreadsheet"]), ["spreadsheet"])
+
+    def test_same_id_from_two_sites_is_two_posts(self):
+        posts = [{"id": "1", "source": s, "title": "scope creep"} for s in ("site a", "site b")]
+        self.assertEqual(store.add_posts(self.db, posts, CONFIG)[2], 2)
+
+    def test_post_text_cannot_add_links_to_the_digest(self):
+        post = {"id": "x", "source": "s", "title": "scope creep [click](http://bad.example)\n# Heading",
+                "url": "javascript:alert(1)"}
+        db = store.connect(":memory:")
+        store.add_posts(db, [post], CONFIG)
+        classify.classify_new(db, CONFIG)
+        text = digest.write_digest(digest.top_signals(db), [])
+        self.assertNotIn("[click](", text)
+        self.assertNotIn("\n# Heading", text)
+        self.assertNotIn("javascript:", text)
 
 
 if __name__ == "__main__":

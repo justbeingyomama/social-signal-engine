@@ -2,13 +2,14 @@
 import csv
 import hashlib
 import json
+import re
 import sqlite3
 from pathlib import Path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signals (
   id TEXT PRIMARY KEY, source TEXT, title TEXT, body TEXT, url TEXT,
-  author_hash TEXT, upvotes INTEGER, comments INTEGER, posted_at TEXT,
+  upvotes INTEGER, comments INTEGER, posted_at TEXT,
   keywords TEXT, relevance INTEGER, intent TEXT, topic TEXT, reason TEXT,
   status TEXT DEFAULT 'new'
 )"""
@@ -24,20 +25,24 @@ def connect(path):
 def read_posts(path):
     path = Path(path)
     if path.suffix.lower() == ".json":
-        return json.loads(path.read_text(encoding="utf-8"))
+        posts = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(posts, list) or not all(isinstance(p, dict) for p in posts):
+            raise ValueError("the JSON file must be a list of posts")
+        return posts
     with open(path, newline="", encoding="utf-8-sig") as fh:
         return list(csv.DictReader(fh))
 
 
 def match_keywords(text, keywords):
-    lower = text.lower()
-    return [k for k in dict.fromkeys(keywords) if k.lower() in lower]
+    """Whole words only, so "CRM" is not found inside another word. A plural still counts."""
+    return [k for k in dict.fromkeys(keywords)
+            if k.strip() and re.search(rf"(?<!\w){re.escape(k.strip())}(?:s|es)?(?!\w)", text, re.I)]
 
 
 def _int(value):
     try:
         return int(float(value or 0))
-    except ValueError:
+    except (ValueError, OverflowError):
         return 0
 
 
@@ -51,14 +56,13 @@ def add_posts(db, posts, config):
         if not hits:
             continue
         matched += 1
+        # Two sites can use the same id, so the source is part of ours.
         post_id = post.get("id") or hashlib.sha256((title + body).encode()).hexdigest()[:16]
-        author = post.get("author") or ""
+        post_id = f"{post.get('source') or ''}:{post_id}"
         cur = db.execute(
-            "INSERT OR IGNORE INTO signals (id, source, title, body, url, author_hash,"
-            " upvotes, comments, posted_at, keywords) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (str(post_id), post.get("source") or "", title, body, post.get("url") or "",
-             # Usernames are never stored, only a one-way hash.
-             hashlib.sha256(author.encode()).hexdigest()[:16] if author else "",
+            "INSERT OR IGNORE INTO signals (id, source, title, body, url,"
+            " upvotes, comments, posted_at, keywords) VALUES (?,?,?,?,?,?,?,?,?)",
+            (post_id, post.get("source") or "", title, body, post.get("url") or "",
              _int(post.get("upvotes")), _int(post.get("comments")),
              post.get("posted_at") or "", json.dumps(hits)))
         new += cur.rowcount
