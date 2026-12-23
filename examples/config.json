@@ -1,0 +1,8 @@
+{
+  "business": "Tideboard, a made-up project tracking app for small creative agencies",
+  "audience": "owners and project leads at agencies with 3 to 30 people",
+  "topics": ["project tracking", "time tracking", "client approvals", "agency reporting", "resource planning"],
+  "pain_points": ["missed deadline", "too many tools", "scope creep", "chasing clients", "getting expensive", "spreadsheet"],
+  "competitors": ["PlanMoose", "Taskanvil", "Gridlark"],
+  "seo_topics": ["client approvals"]
+}

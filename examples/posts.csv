@@ -1,0 +1,9 @@
+id,source,title,body,url,author,upvotes,comments,posted_at
+p1,r/example_agency,Looking for an alternative to PlanMoose,"We are 8 people and it is getting expensive. Need project tracking and client approvals in one place.",https://example.com/p1,user_a,42,37,2026-01-12
+p2,r/example_agency,Scope creep is eating our margins,"Every project grows by a third. We track it in a spreadsheet and nobody looks at it.",https://example.com/p2,user_b,118,64,2026-01-12
+p3,r/example_freelance,Moved from Taskanvil to Gridlark last month,"Time tracking is better but reporting is worse. Happy to answer questions.",https://example.com/p3,user_c,25,19,2026-01-11
+p4,r/example_design,How do you handle client approvals?,"I keep chasing clients for sign off by email.",https://example.com/p4,user_d,77,81,2026-01-11
+p5,r/example_design,Show me your desk setup,"New monitor day.",https://example.com/p5,user_e,940,210,2026-01-11
+p6,r/example_agency,Is resource planning worth it for a team of five?,"Curious what others think.",https://example.com/p6,user_f,9,14,2026-01-10
+p7,r/example_freelance,Which app do you use for time tracking?,"Too many tools already. Would like one that also does agency reporting.",https://example.com/p7,user_g,31,45,2026-01-10
+p8,r/example_agency,Missed deadline because feedback came in five places,"Slack, email, comments, calls and a PDF.",https://example.com/p8,user_h,56,22,2026-01-09
